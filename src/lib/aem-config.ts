@@ -41,6 +41,8 @@ export interface ScConfig {
   readonly root: string;
   /** Default tier; ?tier=preview overrides it per request. */
   readonly tier: ScTier;
+  /** SC Studio's bridge script, which makes the app editable in Studio's page mode. */
+  readonly bridge: string;
 }
 
 function stripTrailingSlash(value: string): string {
@@ -57,6 +59,7 @@ const DEMO_PUBLISH = 'https://publish-p153659-e1614585.adobeaemcloud.com';
 const DEMO_DAM_ROOT = '/content/dam/wknd-next/en';
 const DEMO_SC_API = 'https://sc-api.adobeaem.workers.dev';
 const DEMO_DA_SC = 'https://da-sc.adobeaem.workers.dev';
+const DEMO_SC_BRIDGE = 'https://main--sc-studio--aemxsc.aem.live/bridge.js';
 
 function env(name: string, fallback: string): string {
   return stripTrailingSlash(process.env[name]?.trim() ?? '') || fallback;
@@ -91,6 +94,7 @@ export function getAemConfig(): AemConfig {
     site: env('AEM_SITE', 'wknd-adventures'),
     root: env('AEM_SC_ROOT', '/wknd-next'),
     tier: process.env.AEM_SC_TIER?.trim() === 'preview' ? 'preview' : 'live',
+    bridge: env('SC_BRIDGE_URL', DEMO_SC_BRIDGE),
   });
 
   return Object.freeze({ author, publish, damRoot, token, fontKit, source, sc });
