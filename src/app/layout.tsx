@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getAemConfig } from '@/lib/aem-config';
+import { bridgeProps } from '@/lib/studio-drafts';
 import './globals.css';
 
 // The Universal Editor connection is injected here, in the root layout, so it
@@ -11,11 +12,15 @@ import './globals.css';
 // app does. cors.js only activates inside the Universal Editor iframe.
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { author, source } = getAemConfig();
+  const { author, source, sc } = getAemConfig();
   const other: Record<string, string> = {};
-  // Structured content (sc mode) is edited in the DA form editor, not UE.
+  // Structured content (sc mode) is edited in SC Studio, not UE. Studio's page mode
+  // reads this meta to know which DA site the records come from.
   if (author && source === 'cf') {
     other['urn:adobe:aue:system:aemconnection'] = `aem:${author}`;
+  }
+  if (source === 'sc') {
+    other['sc:site'] = `${sc.org}/${sc.site}`;
   }
   return {
     title: 'WKND — My Trip',
@@ -31,8 +36,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { author, fontKit, source } = getAemConfig();
+  const { author, fontKit, source, sc } = getAemConfig();
   const ueActive = Boolean(author) && source === 'cf';
+  const studioActive = source === 'sc';
 
   return (
     <html lang="en">
@@ -50,6 +56,19 @@ export default function RootLayout({
             editor handshake completes. Inert outside the UE iframe. */}
         {ueActive ? (
           <script src="https://universal-editor-service.adobe.io/cors.js" async />
+        ) : null}
+        {/* SC Studio page mode (sc mode): click to edit records in place. The config
+            maps the components' CF-named markers to record fields. Inert outside
+            Studio's frame. */}
+        {studioActive ? (
+          <>
+            <script
+              id="sc-bridge-config"
+              type="application/json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify({ props: bridgeProps() }) }}
+            />
+            <script src={sc.bridge} defer />
+          </>
         ) : null}
       </head>
       <body>

@@ -31,6 +31,16 @@ const FIELD_PROPS: Readonly<Record<string, readonly (readonly [string, PatchKind
   image: [['heroImage', 'image'], ['bannerimage', 'image']],
 };
 
+/**
+ * The same map turned round for SC Studio's page-mode bridge (data-aue-prop -> record
+ * field), listing only the markers whose name differs from the field's.
+ */
+export function bridgeProps(): Record<string, string> {
+  return Object.fromEntries(Object.entries(FIELD_PROPS)
+    .flatMap(([field, markers]) => markers.map(([prop]) => [prop, field] as const))
+    .filter(([prop, field]) => prop !== field));
+}
+
 // SC Studio's frame, on any branch: DA serves apps from preview.da.live (and code
 // from aem.page/aem.live while developing).
 const STUDIO_ORIGIN = /^https:\/\/[a-z0-9-]+--sc-studio--aemxsc\.(preview\.da\.live|aem\.(page|live))$/;

@@ -267,13 +267,17 @@ AEM_ORG=<org> AEM_SITE=<site> node scripts/seed-sc.mjs --build-index   # first r
 
 `--build-index` builds the preview and live query indexes. A site needs it **once**; after that, publishing a record reindexes it. To open records in the form editor, the org config needs an `editor.path` row: `/<org>/<site>/wknd-next` = `https://da.live/app/aemsites/sc-editor/form#`.
 
-**Run it:** `CONTENT_SOURCE=sc npm run dev`. Add `?tier=preview` to read previewed (unpublished) records, or set `AEM_SC_TIER=preview`. Other env vars: `AEM_SC_API`, `AEM_DA_SC`, `AEM_ORG`, `AEM_SITE`, `AEM_SC_ROOT` (defaults in `src/lib/aem-config.ts`). The deployed sc instance is a second Vercel project from this repo with `CONTENT_SOURCE=sc`.
+**Run it:** `CONTENT_SOURCE=sc npm run dev`. Add `?tier=preview` to read previewed (unpublished) records, or set `AEM_SC_TIER=preview`. Other env vars: `AEM_SC_API`, `AEM_DA_SC`, `AEM_ORG`, `AEM_SITE`, `AEM_SC_ROOT`, `SC_BRIDGE_URL` (defaults in `src/lib/aem-config.ts`). The deployed sc instance is a second Vercel project from this repo with `CONTENT_SOURCE=sc`.
 
 **Caveats:**
 - The Structured Content API is an experimental worker, not a supported product API. It is isolated in `src/lib/sc-delivery.ts`.
 - **Never POST to `query.json`** outside the seed script: a POST rebuilds the index.
 - There's no asset picker in the form editor yet. Image fields take a published https URL.
 - Universal Editor bindings are CF-only, so sc mode leaves them off. The `?cf=<record path>` deep link still highlights the record.
+- **Edit in place with SC Studio's page mode:** open `https://da.live/app/aemxsc/sc-studio/studio` and paste this app's address. The layout adds three things:
+  - `<meta name="sc:site">`;
+  - SC Studio's `bridge.js` (`SC_BRIDGE_URL`);
+  - a map from the components' CF-named markers to record fields (`bridgeProps` in `src/lib/studio-drafts.ts`).
 
 ---
 

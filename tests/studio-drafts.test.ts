@@ -1,7 +1,7 @@
 // Run with: npm test (node --test; Node strips the TypeScript types natively).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isStudioOrigin, patchesFor, readDraft } from '../src/lib/studio-drafts.ts';
+import { bridgeProps, isStudioOrigin, patchesFor, readDraft } from '../src/lib/studio-drafts.ts';
 
 test('origin: only SC Studio frames, on any branch', () => {
   assert.ok(isStudioOrigin('https://main--sc-studio--aemxsc.preview.da.live'));
@@ -36,4 +36,14 @@ test('patches: images take https strings or the picker { src }, nothing else', (
   assert.equal(patchesFor({ image: { src: 'https://x/b.jpg', altText: 'b' } })[0].value, 'https://x/b.jpg');
   assert.deepEqual(patchesFor({ image: 'javascript:alert(1)' }), []);
   assert.deepEqual(patchesFor({ image: '' }), []);
+});
+
+test('bridgeProps: markers whose name differs map back to their record field', () => {
+  assert.deepEqual(bridgeProps(), {
+    termsReference: 'title',
+    termDetails: 'details',
+    ctalabel: 'ctaLabel',
+    heroImage: 'image',
+    bannerimage: 'image',
+  });
 });
