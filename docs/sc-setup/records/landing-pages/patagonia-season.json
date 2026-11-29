@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "schemaName": "wknd-landing-page"
+  },
+  "data": {
+    "tag": "Season opener",
+    "title": "Patagonia season is open",
+    "intro": "Glaciers, granite towers and the wind that shapes them. The W Circuit reopens for the southern summer: here is everything you need before you go.",
+    "image": "https://publish-p153659-e1614585.adobeaemcloud.com/content/dam/wknd-universal/en/adventures/trekking-adventure.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+    "sections": [
+      {
+        "type": "adventure",
+        "adventure": "/wknd-next/adventures/patagonia-w-trek",
+        "layout": "featured"
+      },
+      {
+        "type": "alert",
+        "alert": "/wknd-next/alerts/torres-del-paine-trail-status"
+      },
+      {
+        "type": "stat",
+        "value": "72 km",
+        "label": "of trail on the W Circuit, walked in four to five days"
+      },
+      {
+        "type": "quote",
+        "quote": "The wind came through the valley like a freight train, then the towers turned pink. Worth every step.",
+        "attribution": "Alex, WKND trekker"
+      },
+      {
+        "type": "fieldNotes",
+        "heading": "Before you go",
+        "count": 3
+      },
+      {
+        "type": "cta",
+        "heading": "Book the W before it fills",
+        "text": "Refugio beds for December and January go fast. Lock in your dates now.",
+        "buttonLabel": "See dates",
+        "buttonUrl": "https://wknd-adventures.com/adventures"
+      }
+    ]
+  }
+}

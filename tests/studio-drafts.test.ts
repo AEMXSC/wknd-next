@@ -47,3 +47,11 @@ test('bridgeProps: markers whose name differs map back to their record field', (
     bannerimage: 'image',
   });
 });
+
+test('Studio frames: its https origins anywhere, local Studio only for a local app', async () => {
+  const { isStudioFrame } = await import('../src/lib/studio-drafts.ts');
+  assert.ok(isStudioFrame('https://main--sc-studio--aemxsc.preview.da.live', 'https://wknd-next-sc.vercel.app'));
+  assert.ok(isStudioFrame('http://localhost:3000', 'http://localhost:3001'));
+  assert.ok(!isStudioFrame('http://localhost:3000', 'https://wknd-next-sc.vercel.app'));
+  assert.ok(!isStudioFrame('https://evil.example', 'http://localhost:3001'));
+});

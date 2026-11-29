@@ -68,3 +68,14 @@ export async function getFieldNotes(sc: ScConfig, tier: ScTier): Promise<readonl
 export async function getAlerts(sc: ScConfig, tier: ScTier): Promise<readonly AlertCF[]> {
   return toAlerts(await listRecords(sc, tier, SCHEMAS.alert));
 }
+
+/** One published record by path (da-sc, so a publish shows before the index catches up), or null. */
+export async function getRecord(sc: ScConfig, tier: ScTier, path: string): Promise<ScRecord | null> {
+  try {
+    const doc = await getJson<Omit<ScRecord, 'path'>>(`${sc.daSc}/${tier}/${sc.org}/${sc.site}${path.split('/').map(encodeURIComponent).join('/')}`);
+    return { ...doc, path };
+  } catch (err) {
+    if (err instanceof NotFound) return null;
+    throw err;
+  }
+}
