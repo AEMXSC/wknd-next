@@ -49,6 +49,14 @@ export function isStudioOrigin(origin: string): boolean {
   return STUDIO_ORIGIN.test(origin);
 }
 
+// Studio served by `aem up` (?ref=local) frames a local app: allowed only when this app is local too.
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+/** A message from SC Studio: its origins, or local Studio when this app runs locally. */
+export function isStudioFrame(origin: string, self: string): boolean {
+  return isStudioOrigin(origin) || (LOCAL_ORIGIN.test(self) && LOCAL_ORIGIN.test(origin));
+}
+
 export interface Draft {
   readonly org: string;
   readonly site: string;

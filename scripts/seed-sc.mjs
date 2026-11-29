@@ -12,7 +12,9 @@
  * Auth: an Adobe IMS token from DA_TOKEN or ~/.aem/da-token.json
  *   (refresh with: npx github:adobe-rnd/da-auth-helper token)
  *
- * Usage: node scripts/seed-sc.mjs [--dry-run] [--no-publish] [--build-index]
+ * Usage: node scripts/seed-sc.mjs [--dry-run] [--no-publish] [--build-index] [--only <schema>]
+ *   --only <schema>: just that schema and its records, so a new model goes in without
+ *   overwriting edits authors made to the other records in DA
  * Env:   AEM_ORG, AEM_SITE, AEM_SC_ROOT (default /wknd-next)
  */
 import { readFile, readdir } from 'node:fs/promises';
@@ -30,6 +32,8 @@ const SETUP = join(dirname(fileURLToPath(import.meta.url)), '../docs/sc-setup');
 const DRY_RUN = process.argv.includes('--dry-run');
 const PUBLISH = !process.argv.includes('--no-publish');
 const BUILD_INDEX = process.argv.includes('--build-index');
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+if (ONLY !== null && !/^[a-z0-9][a-z0-9-]*$/.test(ONLY ?? '')) throw new Error('--only takes a schema name, e.g. --only wknd-landing-page');
 
 let failures = 0;
 
@@ -66,7 +70,8 @@ function daSourceForm(html) {
 
 async function saveSchemas(auth) {
   const dir = join(SETUP, 'schemas');
-  const files = (await readdir(dir)).filter((f) => f.endsWith('.schema.json'));
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.schema.json') && (!ONLY || f === `${ONLY}.schema.json`));
+  if (ONLY && !files.length) throw new Error(`No schema ${ONLY} in docs/sc-setup/schemas`);
   for (const file of files) {
     const name = basename(file, '.schema.json');
     const json = await readFile(join(dir, file), 'utf8');
@@ -86,6 +91,7 @@ async function seedRecords(auth, schemas) {
     const files = (await readdir(join(root, folder))).filter((f) => f.endsWith('.json'));
     for (const file of files) {
       const doc = JSON.parse(await readFile(join(root, folder, file), 'utf8'));
+      if (ONLY && doc?.metadata?.schemaName !== ONLY) continue; // another schema's record: left alone
       if (!schemas.includes(doc?.metadata?.schemaName)) {
         throw new Error(`${folder}/${file}: unknown metadata.schemaName "${doc?.metadata?.schemaName}"`);
       }
