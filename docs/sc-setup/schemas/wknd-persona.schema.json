@@ -1,5 +1,6 @@
 {
   "title": "WKND persona",
+  "x-governance": "wknd-metadata",
   "description": "A member profile that resolves the {{profile.*}} tokens in the trip hero.",
   "type": "object",
   "required": ["name"],

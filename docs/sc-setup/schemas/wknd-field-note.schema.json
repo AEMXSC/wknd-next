@@ -1,5 +1,6 @@
 {
   "title": "WKND field note",
+  "x-governance": "wknd-metadata",
   "description": "A short field dispatch shown in the Field Notes grid.",
   "type": "object",
   "required": ["headline"],
