@@ -1,5 +1,6 @@
 {
   "title": "WKND trip hero",
+  "x-governance": "wknd-metadata",
   "description": "Personalized trip hero. The record with no persona is the default; one record per persona slug overrides it. Title and description may use {{profile.name}}, {{profile.interest}} and {{profile.location}}.",
   "type": "object",
   "required": ["title"],

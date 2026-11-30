@@ -1,5 +1,6 @@
 {
   "title": "WKND landing page",
+  "x-governance": "wknd-metadata",
   "description": "A campaign page built section by section in SC Studio, from the WKND app's own components. The app decides how each component looks; the author decides which ones, in what order.",
   "type": "object",
   "required": [

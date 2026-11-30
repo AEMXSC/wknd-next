@@ -1,5 +1,6 @@
 {
   "title": "WKND adventure",
+  "x-governance": "wknd-metadata",
   "description": "A bookable adventure. Featured renders the large card; alert links a trail alert record by path.",
   "type": "object",
   "required": ["headline"],

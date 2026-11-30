@@ -1,5 +1,6 @@
 {
   "title": "WKND trail alert",
+  "x-governance": "wknd-metadata",
   "description": "A live ranger or permit notice. Edit and publish to update the app and the site.",
   "type": "object",
   "required": ["title"],
