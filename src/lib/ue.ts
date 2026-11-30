@@ -21,6 +21,8 @@ export function binding(
     // a Content Fragment, so the Universal Editor offers Open in CF Editor (and the hotkey e);
     // as 'component' it only edits the fields
     'data-aue-type': 'reference',
+    // with the cf filter UE loads the fragment's fields (without it the panel is empty)
+    'data-aue-filter': 'cf',
     'data-aue-label': label,
   };
 }
