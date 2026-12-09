@@ -1,19 +1,137 @@
 {
   "title": "WKND adventure",
-  "x-governance": "wknd-metadata",
-  "description": "A bookable adventure. Featured renders the large card; alert links a trail alert record by path.",
   "type": "object",
-  "required": ["headline"],
   "properties": {
-    "pretitle": { "type": "string", "title": "Tag", "maxLength": 40 },
-    "headline": { "type": "string", "title": "Headline", "maxLength": 100 },
-    "detail": { "type": "string", "title": "Detail", "maxLength": 400, "x-semantic-type": "long-text" },
-    "callToAction": { "type": "string", "title": "Call to action", "maxLength": 40 },
-    "ctaUrl": { "type": "string", "title": "Booking URL", "pattern": "^https://" },
-    "image": { "type": "string", "title": "Image URL", "pattern": "^https://" },
-    "imageAlt": { "type": "string", "title": "Image alt text", "maxLength": 160 },
-    "layout": { "type": "string", "title": "Layout", "enum": ["standard", "featured"], "default": "standard" },
-    "alert": { "type": "string", "title": "Linked trail alert (record path)", "pattern": "^(/[a-z0-9-]+)*$" },
-    "order": { "type": "number", "title": "Display order" }
-  }
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "title": "Data",
+      "description": "A bookable adventure. Featured renders the large card; alert links a trail alert record by path.",
+      "type": "object",
+      "required": [
+        "headline"
+      ],
+      "properties": {
+        "pretitle": {
+          "type": "string",
+          "title": "Tag",
+          "maxLength": 40
+        },
+        "headline": {
+          "type": "string",
+          "title": "Headline",
+          "maxLength": 100
+        },
+        "detail": {
+          "type": "string",
+          "title": "Detail",
+          "maxLength": 400,
+          "x-semantic-type": "long-text"
+        },
+        "callToAction": {
+          "type": "string",
+          "title": "Call to action",
+          "maxLength": 40
+        },
+        "ctaUrl": {
+          "type": "string",
+          "title": "Booking URL",
+          "pattern": "^https://"
+        },
+        "image": {
+          "type": "string",
+          "title": "Image URL",
+          "pattern": "^https://"
+        },
+        "imageAlt": {
+          "type": "string",
+          "title": "Image alt text",
+          "maxLength": 160
+        },
+        "layout": {
+          "type": "string",
+          "title": "Layout",
+          "enum": [
+            "standard",
+            "featured"
+          ],
+          "default": "standard"
+        },
+        "alert": {
+          "type": "string",
+          "title": "Linked trail alert (record path)",
+          "pattern": "^(/[a-z0-9-]+)*$"
+        },
+        "order": {
+          "type": "number",
+          "title": "Display order"
+        }
+      }
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "wknd-metadata": {
+      "type": "object",
+      "title": "WKND metadata",
+      "description": "Markets and Expires on ship with the record; the rest stays inside WKND and is never published.",
+      "properties": {
+        "markets": {
+          "type": "array",
+          "title": "Markets",
+          "items": {
+            "type": "string",
+            "title": "Market",
+            "enum": [
+              "US",
+              "Canada",
+              "EU",
+              "APAC"
+            ]
+          }
+        },
+        "expiresOn": {
+          "type": "string",
+          "title": "Expires on",
+          "format": "date"
+        },
+        "owner": {
+          "type": "string",
+          "title": "Content owner",
+          "description": "The team or person who answers for this content.",
+          "x-internal": true
+        },
+        "reviewStatus": {
+          "type": "string",
+          "title": "Review status",
+          "enum": [
+            "Draft",
+            "In review",
+            "Approved",
+            "Retired"
+          ],
+          "x-internal": true
+        },
+        "safetySignOff": {
+          "type": "string",
+          "title": "Safety sign-off",
+          "description": "The guide or ranger who checked it.",
+          "x-internal": true
+        },
+        "notes": {
+          "type": "string",
+          "title": "Internal notes",
+          "x-semantic-type": "long-text",
+          "x-internal": true
+        }
+      }
+    }
+  },
+  "x-metadata": "wknd-metadata"
 }

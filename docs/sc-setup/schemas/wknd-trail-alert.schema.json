@@ -1,11 +1,94 @@
 {
   "title": "WKND trail alert",
-  "x-governance": "wknd-metadata",
-  "description": "A live ranger or permit notice. Edit and publish to update the app and the site.",
   "type": "object",
-  "required": ["title"],
   "properties": {
-    "title": { "type": "string", "title": "Title", "maxLength": 80 },
-    "details": { "type": "string", "title": "Details", "maxLength": 400, "x-semantic-type": "long-text" }
-  }
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
+    },
+    "data": {
+      "title": "Data",
+      "description": "A live ranger or permit notice. Edit and publish to update the app and the site.",
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "maxLength": 80
+        },
+        "details": {
+          "type": "string",
+          "title": "Details",
+          "maxLength": 400,
+          "x-semantic-type": "long-text"
+        }
+      }
+    }
+  },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "wknd-metadata": {
+      "type": "object",
+      "title": "WKND metadata",
+      "description": "Markets and Expires on ship with the record; the rest stays inside WKND and is never published.",
+      "properties": {
+        "markets": {
+          "type": "array",
+          "title": "Markets",
+          "items": {
+            "type": "string",
+            "title": "Market",
+            "enum": [
+              "US",
+              "Canada",
+              "EU",
+              "APAC"
+            ]
+          }
+        },
+        "expiresOn": {
+          "type": "string",
+          "title": "Expires on",
+          "format": "date"
+        },
+        "owner": {
+          "type": "string",
+          "title": "Content owner",
+          "description": "The team or person who answers for this content.",
+          "x-internal": true
+        },
+        "reviewStatus": {
+          "type": "string",
+          "title": "Review status",
+          "enum": [
+            "Draft",
+            "In review",
+            "Approved",
+            "Retired"
+          ],
+          "x-internal": true
+        },
+        "safetySignOff": {
+          "type": "string",
+          "title": "Safety sign-off",
+          "description": "The guide or ranger who checked it.",
+          "x-internal": true
+        },
+        "notes": {
+          "type": "string",
+          "title": "Internal notes",
+          "x-semantic-type": "long-text",
+          "x-internal": true
+        }
+      }
+    }
+  },
+  "x-metadata": "wknd-metadata"
 }

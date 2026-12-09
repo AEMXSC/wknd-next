@@ -9,7 +9,13 @@ import { textToHtml } from './sc-text.ts';
 
 export interface ScRecord {
   readonly path: string;
-  readonly metadata?: { readonly schemaName?: string; readonly title?: string };
+  readonly metadata?: {
+    readonly schemaName?: string;
+    readonly title?: string;
+    // delivered WKND metadata (the model's x-metadata fields); the internal ones are never published
+    readonly markets?: readonly string[];
+    readonly expiresOn?: string;
+  };
   readonly data?: Readonly<Record<string, unknown>>;
 }
 
@@ -97,8 +103,15 @@ export function toFieldNotes(records: readonly ScRecord[]): Article[] {
   });
 }
 
-export function toAlerts(records: readonly ScRecord[]): AlertCF[] {
-  return records.map((r) => ({
+/** Whether a record's Expires on (YYYY-MM-DD, metadata) is before today: shown through that day. */
+export function isExpired(r: ScRecord, today: Date = new Date()): boolean {
+  const on = str(r.metadata?.expiresOn);
+  return /^\d{4}-\d{2}-\d{2}$/.test(on) && on < today.toISOString().slice(0, 10);
+}
+
+/** Trail alerts, without the ones past their Expires on date. */
+export function toAlerts(records: readonly ScRecord[], today: Date = new Date()): AlertCF[] {
+  return records.filter((r) => !isExpired(r, today)).map((r) => ({
     slug: slugOf(r.path),
     path: r.path,
     title: str(r.data?.title),
