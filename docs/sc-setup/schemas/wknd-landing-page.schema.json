@@ -1,243 +1,207 @@
 {
   "title": "WKND landing page",
-  "x-governance": "wknd-metadata",
-  "description": "A campaign page built section by section in SC Studio, from the WKND app's own components. The app decides how each component looks; the author decides which ones, in what order.",
   "type": "object",
-  "required": [
-    "title"
-  ],
   "properties": {
-    "tag": {
-      "type": "string",
-      "title": "Tag",
-      "maxLength": 40
+    "metadata": {
+      "title": "Metadata",
+      "$ref": "https://headless.adobe.net/schemas/shared/metadata/versions/1.0.0"
     },
-    "title": {
-      "type": "string",
-      "title": "Page title",
-      "maxLength": 80
-    },
-    "intro": {
-      "type": "string",
-      "title": "Intro",
-      "maxLength": 300,
-      "x-semantic-type": "long-text"
-    },
-    "image": {
-      "type": "string",
-      "title": "Banner image URL",
-      "pattern": "^https://"
-    },
-    "sections": {
-      "type": "array",
-      "title": "Page sections",
-      "description": "Built on the page: drag components in, reorder and delete them in SC Studio.",
-      "items": {
-        "title": "Section",
-        "oneOf": [
-          {
-            "$ref": "#/$defs/adventure"
-          },
-          {
-            "$ref": "#/$defs/alert"
-          },
-          {
-            "$ref": "#/$defs/fieldNotes"
-          },
-          {
-            "$ref": "#/$defs/stat"
-          },
-          {
-            "$ref": "#/$defs/quote"
-          },
-          {
-            "$ref": "#/$defs/cta"
+    "data": {
+      "title": "Data",
+      "type": "object",
+      "description": "A campaign page built section by section in SC Studio, from the WKND app's own components. The app decides how each component looks; the author decides which ones, in what order.",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "tag": {
+          "type": "string",
+          "title": "Tag",
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "title": "Page title",
+          "maxLength": 80
+        },
+        "intro": {
+          "type": "string",
+          "title": "Intro",
+          "x-semantic-type": "long-text",
+          "maxLength": 300
+        },
+        "image": {
+          "type": "string",
+          "title": "Banner image URL",
+          "pattern": "^https://"
+        },
+        "sections": {
+          "type": "array",
+          "title": "Page sections",
+          "description": "Built on the page: drag components in, reorder and delete them in SC Studio.",
+          "items": {
+            "type": "object",
+            "title": "Section",
+            "properties": {
+              "type": {
+                "type": "string",
+                "title": "Type",
+                "enum": [
+                  "adventure",
+                  "alert",
+                  "fieldNotes",
+                  "stat",
+                  "quote",
+                  "cta"
+                ]
+              },
+              "adventure": {
+                "type": "string",
+                "title": "Adventure",
+                "description": "An adventure record: its photo, copy and booking link.",
+                "x-semantic-type": "reference",
+                "x-reference": {
+                  "schemas": [
+                    "wknd-adventure"
+                  ]
+                }
+              },
+              "layout": {
+                "type": "string",
+                "title": "Layout",
+                "enum": [
+                  "featured",
+                  "card"
+                ],
+                "default": "featured"
+              },
+              "alert": {
+                "type": "string",
+                "title": "Trail alert",
+                "description": "A trail alert record: change it once, every page that shows it updates.",
+                "x-semantic-type": "reference",
+                "x-reference": {
+                  "schemas": [
+                    "wknd-trail-alert"
+                  ]
+                }
+              },
+              "heading": {
+                "type": "string",
+                "title": "Heading",
+                "maxLength": 80
+              },
+              "count": {
+                "type": "integer",
+                "title": "How many",
+                "minimum": 1,
+                "maximum": 6,
+                "default": 3
+              },
+              "value": {
+                "type": "string",
+                "title": "Value",
+                "maxLength": 12
+              },
+              "label": {
+                "type": "string",
+                "title": "Label",
+                "maxLength": 120
+              },
+              "quote": {
+                "type": "string",
+                "title": "Quote",
+                "x-semantic-type": "long-text",
+                "maxLength": 300
+              },
+              "attribution": {
+                "type": "string",
+                "title": "Attribution",
+                "maxLength": 80
+              },
+              "text": {
+                "type": "string",
+                "title": "Text",
+                "x-semantic-type": "long-text",
+                "maxLength": 240
+              },
+              "buttonLabel": {
+                "type": "string",
+                "title": "Button label",
+                "maxLength": 30
+              },
+              "buttonUrl": {
+                "type": "string",
+                "title": "Button URL",
+                "pattern": "^https://"
+              }
+            }
           }
-        ]
+        }
       }
     }
   },
+  "required": [
+    "metadata",
+    "data"
+  ],
+  "additionalProperties": false,
   "$defs": {
-    "adventure": {
+    "wknd-metadata": {
       "type": "object",
-      "title": "Adventure",
-      "required": [
-        "adventure"
-      ],
+      "title": "WKND metadata",
+      "description": "Markets and Expires on ship with the record; the rest stays inside WKND and is never published.",
       "properties": {
-        "type": {
-          "type": "string",
-          "title": "Type",
-          "default": "adventure",
-          "readOnly": true,
-          "const": "adventure"
-        },
-        "adventure": {
-          "type": "string",
-          "title": "Adventure",
-          "description": "An adventure record: its photo, copy and booking link.",
-          "x-semantic-type": "reference",
-          "x-reference": {
-            "schemas": [
-              "wknd-adventure"
+        "markets": {
+          "type": "array",
+          "title": "Markets",
+          "items": {
+            "type": "string",
+            "title": "Market",
+            "enum": [
+              "US",
+              "Canada",
+              "EU",
+              "APAC"
             ]
           }
         },
-        "layout": {
+        "expiresOn": {
           "type": "string",
-          "title": "Layout",
+          "title": "Expires on",
+          "format": "date"
+        },
+        "owner": {
+          "type": "string",
+          "title": "Content owner",
+          "description": "The team or person who answers for this content.",
+          "x-internal": true
+        },
+        "reviewStatus": {
+          "type": "string",
+          "title": "Review status",
           "enum": [
-            "featured",
-            "card"
+            "Draft",
+            "In review",
+            "Approved",
+            "Retired"
           ],
-          "default": "featured"
-        }
-      }
-    },
-    "alert": {
-      "type": "object",
-      "title": "Trail alert",
-      "required": [
-        "alert"
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "title": "Type",
-          "default": "alert",
-          "readOnly": true,
-          "const": "alert"
+          "x-internal": true
         },
-        "alert": {
+        "safetySignOff": {
           "type": "string",
-          "title": "Trail alert",
-          "description": "A trail alert record: change it once, every page that shows it updates.",
-          "x-semantic-type": "reference",
-          "x-reference": {
-            "schemas": [
-              "wknd-trail-alert"
-            ]
-          }
-        }
-      }
-    },
-    "fieldNotes": {
-      "type": "object",
-      "title": "Field notes",
-      "properties": {
-        "type": {
-          "type": "string",
-          "title": "Type",
-          "default": "fieldNotes",
-          "readOnly": true,
-          "const": "fieldNotes"
+          "title": "Safety sign-off",
+          "description": "The guide or ranger who checked it.",
+          "x-internal": true
         },
-        "heading": {
+        "notes": {
           "type": "string",
-          "title": "Heading",
-          "maxLength": 60,
-          "default": "Field Notes"
-        },
-        "count": {
-          "type": "integer",
-          "title": "How many",
-          "minimum": 1,
-          "maximum": 6,
-          "default": 3
-        }
-      }
-    },
-    "stat": {
-      "type": "object",
-      "title": "Stat",
-      "required": [
-        "value",
-        "label"
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "title": "Type",
-          "default": "stat",
-          "readOnly": true,
-          "const": "stat"
-        },
-        "value": {
-          "type": "string",
-          "title": "Value",
-          "maxLength": 12
-        },
-        "label": {
-          "type": "string",
-          "title": "Label",
-          "maxLength": 120
-        }
-      }
-    },
-    "quote": {
-      "type": "object",
-      "title": "Quote",
-      "required": [
-        "quote"
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "title": "Type",
-          "default": "quote",
-          "readOnly": true,
-          "const": "quote"
-        },
-        "quote": {
-          "type": "string",
-          "title": "Quote",
-          "maxLength": 300,
-          "x-semantic-type": "long-text"
-        },
-        "attribution": {
-          "type": "string",
-          "title": "Attribution",
-          "maxLength": 80
-        }
-      }
-    },
-    "cta": {
-      "type": "object",
-      "title": "Call to action",
-      "required": [
-        "heading",
-        "buttonLabel"
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "title": "Type",
-          "default": "cta",
-          "readOnly": true,
-          "const": "cta"
-        },
-        "heading": {
-          "type": "string",
-          "title": "Heading",
-          "maxLength": 80
-        },
-        "text": {
-          "type": "string",
-          "title": "Text",
-          "maxLength": 240,
-          "x-semantic-type": "long-text"
-        },
-        "buttonLabel": {
-          "type": "string",
-          "title": "Button label",
-          "maxLength": 30
-        },
-        "buttonUrl": {
-          "type": "string",
-          "title": "Button URL",
-          "pattern": "^https://"
+          "title": "Internal notes",
+          "x-semantic-type": "long-text",
+          "x-internal": true
         }
       }
     }
-  }
+  },
+  "x-metadata": "wknd-metadata"
 }

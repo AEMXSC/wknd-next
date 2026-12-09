@@ -8,11 +8,10 @@ import {
 
 const schema = JSON.parse(readFileSync(new URL('../docs/sc-setup/schemas/wknd-landing-page.schema.json', import.meta.url), 'utf8'));
 
-test('the app knows the model\'s components, in its oneOf order (Studio adds by index)', () => {
-  const refs = schema.properties.sections.items.oneOf.map((v: { $ref: string }) => v.$ref.split('/').pop());
-  const defs = refs.map((name: string) => schema.$defs[name]);
-  assert.deepEqual(defs.map((d: { properties: { type: { const: string } } }) => d.properties.type.const), SECTION_MODELS.map((m) => m.type));
-  assert.deepEqual(defs.map((d: { title: string }) => d.title), SECTION_MODELS.map((m) => m.title));
+test('the app knows the model\'s section types, in the model\'s order', () => {
+  // a document schema (the GA format, which has no oneOf): sections are one item type with a `type` enum
+  const { items } = schema.properties.data.properties.sections;
+  assert.deepEqual(items.properties.type.enum, SECTION_MODELS.map((m) => m.type));
 });
 
 test('sections: each type mapped, unknown entries dropped but indexes kept', () => {

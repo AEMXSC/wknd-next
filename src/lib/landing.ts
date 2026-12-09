@@ -3,8 +3,8 @@
 // how each one looks. Pure, so it is unit-tested (tests/landing.test.ts).
 
 /**
- * The components a section can be, in the model's oneOf order: SC Studio adds a section by
- * that index, so the order must match docs/sc-setup/schemas/wknd-landing-page.schema.json.
+ * The components a section can be, in the order of the model's section `type` list
+ * (docs/sc-setup/schemas/wknd-landing-page.schema.json; the GA format has no oneOf).
  */
 export const SECTION_MODELS = [
   { type: 'adventure', title: 'Adventure' },

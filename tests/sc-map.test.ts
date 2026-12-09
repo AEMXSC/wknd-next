@@ -49,3 +49,14 @@ test('personas and alerts take their slug from the record path', () => {
   assert.equal(a.slug, 'leave-no-trace');
   assert.equal(a.bodyHtml, '<p>No fires</p>');
 });
+
+test('alerts: an alert past its Expires on date is hidden; on the day itself it still shows', () => {
+  const alert = (slug: string, expiresOn?: string): ScRecord => ({
+    path: `/wknd-next/alerts/${slug}`, metadata: { expiresOn }, data: { title: slug },
+  });
+  const today = new Date('2026-12-08T12:00:00Z');
+  const shown = toAlerts([
+    alert('no-date'), alert('ended', '2026-12-07'), alert('ends-today', '2026-12-08'), alert('later', '2027-01-15'), alert('not-a-date', 'soon'),
+  ], today).map((a) => a.slug);
+  assert.deepEqual(shown, ['no-date', 'ends-today', 'later', 'not-a-date']);
+});
