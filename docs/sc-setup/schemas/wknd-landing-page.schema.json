@@ -31,9 +31,8 @@
           "maxLength": 300
         },
         "image": {
-          "type": "string",
-          "title": "Banner image URL",
-          "pattern": "^https://"
+          "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+          "title": "Banner image"
         },
         "sections": {
           "type": "array",
