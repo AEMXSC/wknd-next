@@ -26,7 +26,7 @@ export function LandingHero({ page, composing }: { page: LandingPage; composing:
       {page.image ? (
         <div className="hero-bg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={page.image} alt="" width={1280} height={853} fetchPriority="high" />
+          <img src={page.image} alt={page.imageAlt} width={1280} height={853} fetchPriority="high" />
           <div className="overlay" />
         </div>
       ) : null}
@@ -56,7 +56,7 @@ function Adventure({ section, lookups, composing }: { section: Extract<Section, 
         {img ? (
           <div className="featured-article-image">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img} alt={o.headline ?? ''} width={1280} height={853} />
+            <img src={img} alt={o.heroImage?.alt || o.headline || ''} width={1280} height={853} />
           </div>
         ) : null}
         <div className="adv-featured-body">
@@ -74,7 +74,7 @@ function Adventure({ section, lookups, composing }: { section: Extract<Section, 
       {img ? (
         <div className="article-card-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img} alt={o.headline ?? ''} width={1280} height={853} loading="lazy" />
+          <img src={img} alt={o.heroImage?.alt || o.headline || ''} width={1280} height={853} loading="lazy" />
         </div>
       ) : null}
       <div className="article-card-body">

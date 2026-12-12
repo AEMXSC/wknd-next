@@ -2,6 +2,8 @@
 // section in SC Studio. The model lists which components a page can have; this app decides
 // how each one looks. Pure, so it is unit-tested (tests/landing.test.ts).
 
+import { imageOf } from './sc-image.ts';
+
 /**
  * The components a section can be, in the order of the model's section `type` list
  * (docs/sc-setup/schemas/wknd-landing-page.schema.json; the GA format has no oneOf).
@@ -30,6 +32,7 @@ export interface LandingPage {
   readonly title: string;
   readonly intro: string;
   readonly image: string;
+  readonly imageAlt: string;
   readonly sections: readonly Section[];
 }
 
@@ -59,8 +62,9 @@ export function toSection(raw: unknown): Section | null {
  * A landing page from record data (the published record, or a Studio draft). Sections keep
  * their index in the record, which Studio's actions refer to, even when one is dropped.
  */
-export function toLandingPage(data: Readonly<Record<string, unknown>> | undefined): LandingPage & { readonly entries: readonly (readonly [number, Section])[] } {
+export function toLandingPage(data: Readonly<Record<string, unknown>> | undefined, base = ''): LandingPage & { readonly entries: readonly (readonly [number, Section])[] } {
   const d = data ?? {};
+  const image = imageOf(d.image, base);
   const list = Array.isArray(d.sections) ? d.sections : [];
   const entries = list.map((raw, i) => [i, toSection(raw)] as const)
     .filter((e): e is readonly [number, Section] => e[1] !== null);
@@ -68,7 +72,8 @@ export function toLandingPage(data: Readonly<Record<string, unknown>> | undefine
     tag: str(d.tag),
     title: str(d.title),
     intro: str(d.intro),
-    image: httpsUrl(d.image),
+    image: image.src,
+    imageAlt: image.alt,
     sections: entries.map(([, s]) => s),
     entries,
   };

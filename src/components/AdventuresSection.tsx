@@ -72,7 +72,7 @@ export default function AdventuresSection({
               {img ? (
                 <div className="featured-article-image">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img} alt={o.headline ?? ''} width={1280} height={853} data-aue-prop="heroImage" data-aue-type="media" data-aue-label="image" />
+                  <img src={img} alt={o.heroImage?.alt || o.headline || ''} width={1280} height={853} data-aue-prop="heroImage" data-aue-type="media" data-aue-label="image" />
                 </div>
               ) : null}
               <div className="adv-featured-body">
@@ -101,7 +101,7 @@ export default function AdventuresSection({
                 {img ? (
                   <div className="article-card-image">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img} alt={o.headline ?? ''} width={1280} height={853} loading="lazy" data-aue-prop="heroImage" data-aue-type="media" data-aue-label="image" />
+                    <img src={img} alt={o.heroImage?.alt || o.headline || ''} width={1280} height={853} loading="lazy" data-aue-prop="heroImage" data-aue-type="media" data-aue-label="image" />
                   </div>
                 ) : null}
                 <div className="article-card-body">

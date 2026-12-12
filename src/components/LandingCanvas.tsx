@@ -34,12 +34,14 @@ interface Props {
   readonly alerts: readonly AlertCF[];
   readonly notes: readonly Article[];
   readonly publish: string;
+  /** The site's origin on this tier, where an uploaded image (./media_…) is served. */
+  readonly base: string;
 }
 
 type Drop = { readonly at: number; readonly mark: string } | null;
 
 export default function LandingCanvas(props: Props) {
-  const { path, org, site } = props;
+  const { path, org, site, base } = props;
   const [data, setData] = useState(props.data);
   const [studio, setStudio] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -119,11 +121,11 @@ export default function LandingCanvas(props: Props) {
     };
   }, [menuAt]);
 
-  const page = useMemo(() => toLandingPage(data), [data]);
+  const page = useMemo(() => toLandingPage(data, base), [data, base]);
   const lookups: Lookups = useMemo(() => ({
     adventures: new Map(props.adventures.map((a) => {
       const draft = shared[a._path ?? ''];
-      return [a._path ?? '', draft ? toAdventures([{ path: a._path ?? '', data: draft }])[0] : a];
+      return [a._path ?? '', draft ? toAdventures([{ path: a._path ?? '', data: draft }], base)[0] : a];
     })),
     alerts: new Map(props.alerts.map((a) => {
       const draft = shared[a.path];
@@ -131,7 +133,7 @@ export default function LandingCanvas(props: Props) {
     })),
     notes: props.notes,
     publish: props.publish,
-  }), [props.adventures, props.alerts, props.notes, props.publish, shared]);
+  }), [props.adventures, props.alerts, props.notes, props.publish, shared, base]);
   const composing = studio !== null;
   const count = Array.isArray(data.sections) ? data.sections.length : 0;
 

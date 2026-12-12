@@ -45,3 +45,12 @@ test('slugs', () => {
   assert.ok(!isSlug('../etc'));
   assert.ok(!isSlug('Patagonia'));
 });
+
+test('toLandingPage: the banner is the standard Image, an older URL or an uploaded path', () => {
+  const base = 'https://main--wknd-adventures--aemxsc.aem.page/';
+  const page = toLandingPage({ image: { src: './media_7.png', alt: 'Ridge at dusk' } }, base);
+  assert.equal(page.image, `${base}media_7.png`);
+  assert.equal(page.imageAlt, 'Ridge at dusk');
+  assert.equal(toLandingPage({ image: 'https://x/b.jpg' }).image, 'https://x/b.jpg');
+  assert.equal(toLandingPage({ image: 'http://x/b.jpg' }).image, '');
+});

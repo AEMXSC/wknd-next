@@ -60,3 +60,17 @@ test('alerts: an alert past its Expires on date is hidden; on the day itself it 
   ], today).map((a) => a.slug);
   assert.deepEqual(shown, ['no-date', 'ends-today', 'later', 'not-a-date']);
 });
+
+test('images: the standard Image, an uploaded path and an older URL all reach the components', async () => {
+  const { toFieldNotes, toHeroSet } = await import('../src/lib/sc-map.ts');
+  const base = 'https://main--wknd-adventures--aemxsc.aem.live/';
+  const [adv] = toAdventures([
+    { path: '/wknd-next/adventures/a', data: { headline: 'A', image: { src: './media_9f.png', alt: 'Kayaks at dawn' } } },
+  ], base);
+  assert.deepEqual(adv.heroImage, { _publishUrl: `${base}media_9f.png`, alt: 'Kayaks at dawn' });
+  const [note] = toFieldNotes([{ path: '/wknd-next/field-notes/n', data: { headline: 'N', image: 'https://x/n.jpg', imageAlt: 'Older alt' } }], base);
+  assert.deepEqual(note.heroImage, { _publishUrl: 'https://x/n.jpg', alt: 'Older alt' });
+  const hero = toHeroSet([{ path: '/wknd-next/hero/default', data: { title: 'T', image: { src: 'https://x/h.jpg', alt: 'Peaks' } } }], base);
+  assert.equal(hero?.master.image, 'https://x/h.jpg');
+  assert.equal(hero?.master.imageAlt, 'Peaks');
+});

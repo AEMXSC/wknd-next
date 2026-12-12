@@ -26,7 +26,7 @@ export default function InsightsGrid({ articles, editable }: { articles: readonl
             {img ? (
               <div className="article-card-image">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img} alt={a.headline ?? ''} width={1280} height={853} loading="lazy" data-aue-prop="heroImage" data-aue-type="media" data-aue-label="image" />
+                <img src={img} alt={a.heroImage?.alt || a.headline || ''} width={1280} height={853} loading="lazy" data-aue-prop="heroImage" data-aue-type="media" data-aue-label="image" />
               </div>
             ) : null}
             <div className="article-card-body">
