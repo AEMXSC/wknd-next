@@ -38,7 +38,7 @@
         "sections": {
           "type": "array",
           "title": "Page sections",
-          "description": "Built on the page: drag components in, reorder and delete them in SC Studio.",
+          "description": "The components on the page, in order. Add, reorder and remove them here.",
           "items": {
             "type": "object",
             "title": "Section",
@@ -59,7 +59,6 @@
                 "type": "string",
                 "title": "Adventure",
                 "description": "An adventure record: its photo, copy and booking link.",
-                "x-semantic-type": "reference",
                 "x-reference": {
                   "schemas": [
                     "wknd-adventure"
@@ -79,7 +78,6 @@
                 "type": "string",
                 "title": "Trail alert",
                 "description": "A trail alert record: change it once, every page that shows it updates.",
-                "x-semantic-type": "reference",
                 "x-reference": {
                   "schemas": [
                     "wknd-trail-alert"
