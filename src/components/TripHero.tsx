@@ -43,7 +43,7 @@ export default function TripHero({
       {hero.image ? (
         <div className="hero-bg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hero.image} alt="" width={1280} height={853} fetchPriority="high" data-aue-prop="bannerimage" data-aue-type="media" data-aue-label="banner image" />
+          <img src={hero.image} alt={hero.imageAlt ?? ''} width={1280} height={853} fetchPriority="high" data-aue-prop="bannerimage" data-aue-type="media" data-aue-label="banner image" />
           <div className="overlay" />
         </div>
       ) : null}

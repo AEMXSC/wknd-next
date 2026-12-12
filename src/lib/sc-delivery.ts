@@ -9,6 +9,7 @@
 // rebuilds the index (scripts/seed-sc.mjs does that once, deliberately).
 
 import type { ScConfig, ScTier } from './aem-config';
+import { contentBase } from './sc-image';
 import type { Article, Offer } from './aem-client';
 import type { AlertCF, HeroSet, PersonaCF } from './cf-delivery';
 import {
@@ -50,7 +51,7 @@ async function listRecords(sc: ScConfig, tier: ScTier, schema: string): Promise<
 }
 
 export async function getHero(sc: ScConfig, tier: ScTier): Promise<HeroSet | null> {
-  return toHeroSet(await listRecords(sc, tier, SCHEMAS.hero));
+  return toHeroSet(await listRecords(sc, tier, SCHEMAS.hero), contentBase(sc.org, sc.site, tier));
 }
 
 export async function getPersonas(sc: ScConfig, tier: ScTier): Promise<readonly PersonaCF[]> {
@@ -58,11 +59,11 @@ export async function getPersonas(sc: ScConfig, tier: ScTier): Promise<readonly 
 }
 
 export async function getAdventures(sc: ScConfig, tier: ScTier): Promise<readonly Offer[]> {
-  return toAdventures(await listRecords(sc, tier, SCHEMAS.adventure));
+  return toAdventures(await listRecords(sc, tier, SCHEMAS.adventure), contentBase(sc.org, sc.site, tier));
 }
 
 export async function getFieldNotes(sc: ScConfig, tier: ScTier): Promise<readonly Article[]> {
-  return toFieldNotes(await listRecords(sc, tier, SCHEMAS.fieldNote));
+  return toFieldNotes(await listRecords(sc, tier, SCHEMAS.fieldNote), contentBase(sc.org, sc.site, tier));
 }
 
 export async function getAlerts(sc: ScConfig, tier: ScTier): Promise<readonly AlertCF[]> {

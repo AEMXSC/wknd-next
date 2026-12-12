@@ -6,6 +6,7 @@ import type { AlertCF } from '@/lib/cf-delivery';
 import { contentLoaders } from '@/lib/content';
 import { getRecord } from '@/lib/sc-delivery';
 import { isSlug, toLandingPage } from '@/lib/landing';
+import { contentBase } from '@/lib/sc-image';
 import Masthead from '@/components/Masthead';
 import SiteFooter from '@/components/SiteFooter';
 import LiveRefresh from '@/components/LiveRefresh';
@@ -34,8 +35,8 @@ async function load({ params, searchParams }: Params) {
 }
 
 export async function generateMetadata(props: Params): Promise<Metadata> {
-  const { record, tier } = await load(props);
-  const page = toLandingPage(record.data);
+  const { config, record, tier } = await load(props);
+  const page = toLandingPage(record.data, contentBase(config.sc.org, config.sc.site, tier));
   return {
     title: `${page.title || 'Landing page'} | WKND`,
     description: page.intro || undefined,
@@ -68,6 +69,7 @@ export default async function Landing(props: Params) {
         alerts={alerts}
         notes={notes}
         publish={config.publish}
+        base={contentBase(config.sc.org, config.sc.site, tier)}
       />
       <SiteFooter editable={false} />
     </>

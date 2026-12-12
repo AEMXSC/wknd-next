@@ -55,3 +55,11 @@ test('Studio frames: its https origins anywhere, local Studio only for a local a
   assert.ok(!isStudioFrame('http://localhost:3000', 'https://wknd-next-sc.vercel.app'));
   assert.ok(!isStudioFrame('https://evil.example', 'http://localhost:3001'));
 });
+
+test('patches: the standard Image sends its alt text too; an uploaded image is served from the site', () => {
+  const base = 'https://main--wknd-adventures--aemxsc.aem.page/';
+  assert.deepEqual(patchesFor({ image: { src: './media_1a2b.png', alt: 'A lake' } }, base)[0], {
+    prop: 'heroImage', kind: 'image', value: `${base}media_1a2b.png`, alt: 'A lake',
+  });
+  assert.deepEqual(patchesFor({ image: { src: './media_1a2b.png' } }), []); // nothing to resolve it against
+});

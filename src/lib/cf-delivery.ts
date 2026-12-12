@@ -95,6 +95,8 @@ export interface HeroCF {
   readonly subtitle: string;
   readonly description: string;
   readonly image: string;
+  /** Alt text for the banner, when the record has one (structured content's Image). */
+  readonly imageAlt?: string;
   readonly ctaLabel: string;
 }
 

@@ -7,6 +7,8 @@ export interface CFImageRef {
   readonly _dmS7Url?: string;
   readonly _publishUrl?: string;
   readonly _dynamicUrl?: string;
+  /** Alt text, when the record has one (structured content's Image). */
+  readonly alt?: string;
 }
 
 export interface Article {

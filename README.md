@@ -274,7 +274,7 @@ AEM_ORG=<org> AEM_SITE=<site> node scripts/seed-sc.mjs --build-index   # first r
 **Caveats:**
 - The Structured Content API is an experimental worker, not a supported product API. It is isolated in `src/lib/sc-delivery.ts`.
 - **Never POST to `query.json`** outside the seed script: a POST rebuilds the index.
-- There's no asset picker in the form editor yet. Image fields take a published https URL.
+- **Images:** the models store `image` as a published https URL. The app also reads the standard Image (`{ src, alt }`, what Experience Workspace's asset field stores) and an uploaded image kept as `./media_…`, which it serves from the site's own origin on the tier it reads (`src/lib/sc-image.ts`). Alt text comes with it. Moving a model's image field to the shared Image is a change to the model; the app needs no change.
 - Universal Editor bindings are CF-only, so sc mode leaves them off. The `?cf=<record path>` deep link still highlights the record.
 - **Edit in place with SC Studio's page mode:** open `https://da.live/app/aemxsc/sc-studio/studio` and paste this app's address. The layout adds three things:
   - `<meta name="sc:site">`;

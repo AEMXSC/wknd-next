@@ -5,6 +5,7 @@
 // data-content-path, field by field through their data-aue-prop markers.
 // Pure, so it is unit-tested (tests/studio-drafts.test.ts).
 
+import { imageOf } from './sc-image.ts';
 import { textToHtml } from './sc-text.ts';
 
 export type PatchKind = 'text' | 'html' | 'image';
@@ -12,6 +13,8 @@ export interface Patch {
   readonly prop: string;
   readonly kind: PatchKind;
   readonly value: string;
+  /** An image's alt text, when the field has one. */
+  readonly alt?: string;
 }
 
 // Record field -> the data-aue-prop markers it renders into (the CF field names the
@@ -72,18 +75,16 @@ export function readDraft(message: unknown, org: string, site: string): Draft | 
   return { org, site, path: m.path, data: m.data };
 }
 
-/** An image field is an https URL string, or the asset picker's { src, altText }. */
-function imageSrc(value: unknown): string {
-  const src = typeof value === 'string' ? value : (value as { src?: unknown } | null)?.src;
-  return typeof src === 'string' && src.startsWith('https://') ? src : '';
-}
-
-/** What to change on the page for a draft's fields. Unknown or empty images are skipped. */
-export function patchesFor(data: Readonly<Record<string, unknown>>): Patch[] {
+/**
+ * What to change on the page for a draft's fields. An image field is a URL or the standard Image
+ * ({ src, alt }); `base` is the site's origin, where an uploaded image (./media_…) is served.
+ * Unknown or empty images are skipped.
+ */
+export function patchesFor(data: Readonly<Record<string, unknown>>, base = ''): Patch[] {
   return Object.entries(data).flatMap(([field, value]) => (FIELD_PROPS[field] ?? []).flatMap(([prop, kind]): Patch[] => {
     if (kind === 'image') {
-      const src = imageSrc(value);
-      return src ? [{ prop, kind, value: src }] : [];
+      const { src, alt } = imageOf(value, base);
+      return src ? [{ prop, kind, value: src, ...(alt ? { alt } : {}) }] : [];
     }
     const text = typeof value === 'string' ? value : '';
     return [{ prop, kind, value: kind === 'html' ? textToHtml(text) : text.trim() }];

@@ -3,8 +3,9 @@
 // care which backend the content came from. No I/O here, so it is unit-tested
 // directly (tests/sc-map.test.ts).
 
-import type { Article, Offer } from './aem-client.ts';
+import type { Article, CFImageRef, Offer } from './aem-client.ts';
 import { variationKey, type AlertCF, type HeroCF, type HeroSet, type PersonaCF } from './cf-delivery.ts';
+import { imageOf } from './sc-image.ts';
 import { textToHtml } from './sc-text.ts';
 
 export interface ScRecord {
@@ -34,28 +35,40 @@ const slugOf = (path: string): string => path.split('/').pop() ?? '';
 
 export { textToHtml };
 
-function toHero(r: ScRecord, variation: string): HeroCF {
+/**
+ * A record's image field as the components' image reference, with its alt text. The field is the
+ * standard Image ({ src, alt }) or, in older models, a URL string with a separate imageAlt field.
+ * `base` is the site's origin on the tier, where a relative path (./media_…) is served.
+ */
+function imageRef(d: Readonly<Record<string, unknown>>, base: string): CFImageRef {
+  const { src, alt } = imageOf(d.image, base);
+  return { _publishUrl: src, alt: alt || str(d.imageAlt) };
+}
+
+function toHero(r: ScRecord, variation: string, base: string): HeroCF {
   const d = r.data ?? {};
+  const image = imageRef(d, base);
   return {
     path: r.path,
     variation,
     title: str(d.title),
     subtitle: str(d.subtitle),
     description: str(d.description),
-    image: httpsUrl(d.image),
+    image: image._publishUrl ?? '',
+    imageAlt: image.alt,
     ctaLabel: str(d.ctaLabel),
   };
 }
 
 /** The record with no persona is the default; each persona record overrides it. */
-export function toHeroSet(records: readonly ScRecord[]): HeroSet | null {
+export function toHeroSet(records: readonly ScRecord[], base = ''): HeroSet | null {
   const master = records.find((r) => !str(r.data?.persona)) ?? records[0];
   if (!master) return null;
   const variations: Record<string, HeroCF> = {};
   records
     .filter((r) => r !== master && str(r.data?.persona))
-    .forEach((r) => { variations[variationKey(str(r.data?.persona))] = toHero(r, str(r.data?.persona)); });
-  return { master: toHero(master, 'master'), variations };
+    .forEach((r) => { variations[variationKey(str(r.data?.persona))] = toHero(r, str(r.data?.persona), base); });
+  return { master: toHero(master, 'master', base), variations };
 }
 
 export function toPersonas(records: readonly ScRecord[]): PersonaCF[] {
@@ -72,7 +85,7 @@ export function toPersonas(records: readonly ScRecord[]): PersonaCF[] {
   });
 }
 
-export function toAdventures(records: readonly ScRecord[]): Offer[] {
+export function toAdventures(records: readonly ScRecord[], base = ''): Offer[] {
   return [...records]
     .sort((a, b) => num(a.data?.order) - num(b.data?.order))
     .map((r) => {
@@ -83,7 +96,7 @@ export function toAdventures(records: readonly ScRecord[]): Offer[] {
         headline: str(d.headline),
         detail: { html: textToHtml(str(d.detail)) },
         callToAction: str(d.callToAction),
-        heroImage: { _publishUrl: httpsUrl(d.image) },
+        heroImage: imageRef(d, base),
         layout: str(d.layout) || 'standard',
         ctaUrl: httpsUrl(d.ctaUrl),
         alertPath: str(d.alert),
@@ -91,14 +104,14 @@ export function toAdventures(records: readonly ScRecord[]): Offer[] {
     });
 }
 
-export function toFieldNotes(records: readonly ScRecord[]): Article[] {
+export function toFieldNotes(records: readonly ScRecord[], base = ''): Article[] {
   return records.map((r) => {
     const d = r.data ?? {};
     return {
       _path: r.path,
       headline: str(d.headline),
       main: { html: textToHtml(str(d.main)) },
-      heroImage: { _publishUrl: httpsUrl(d.image) },
+      heroImage: imageRef(d, base),
     };
   });
 }
