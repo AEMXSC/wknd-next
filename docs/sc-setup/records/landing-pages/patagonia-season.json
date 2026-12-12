@@ -6,7 +6,9 @@
     "tag": "Season opener",
     "title": "Patagonia season is open",
     "intro": "Glaciers, granite towers and the wind that shapes them. The W Circuit reopens for the southern summer: here is everything you need before you go.",
-    "image": "https://publish-p153659-e1614585.adobeaemcloud.com/content/dam/wknd-universal/en/adventures/trekking-adventure.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+    "image": {
+      "src": "https://publish-p153659-e1614585.adobeaemcloud.com/content/dam/wknd-universal/en/adventures/trekking-adventure.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg"
+    },
     "sections": [
       {
         "type": "adventure",

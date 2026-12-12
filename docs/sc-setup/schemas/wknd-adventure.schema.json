@@ -41,14 +41,8 @@
           "pattern": "^https://"
         },
         "image": {
-          "type": "string",
-          "title": "Image URL",
-          "pattern": "^https://"
-        },
-        "imageAlt": {
-          "type": "string",
-          "title": "Image alt text",
-          "maxLength": 160
+          "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+          "title": "Image"
         },
         "layout": {
           "type": "string",
