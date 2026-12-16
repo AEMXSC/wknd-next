@@ -6,6 +6,8 @@ import { bridgeProps, isStudioOrigin, patchesFor, readDraft } from '../src/lib/s
 test('origin: only SC Studio frames, on any branch', () => {
   assert.ok(isStudioOrigin('https://main--sc-studio--aemxsc.preview.da.live'));
   assert.ok(isStudioOrigin('https://feat-live-form--sc-studio--aemxsc.aem.page'));
+  assert.ok(isStudioOrigin('https://sc-studio--aem-apps--adobe-rnd.aem.page'));
+  assert.ok(!isStudioOrigin('https://sc-studio--aem-apps--evil.aem.page'));
   assert.ok(!isStudioOrigin('https://main--sc-studio--evil.preview.da.live'));
   assert.ok(!isStudioOrigin('https://main--sc-studio--aemxsc.preview.da.live.evil.com'));
   assert.ok(!isStudioOrigin('http://main--sc-studio--aemxsc.preview.da.live'));

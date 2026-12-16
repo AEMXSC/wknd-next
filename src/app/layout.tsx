@@ -11,6 +11,15 @@ import './globals.css';
 // demo default), so the editor can complete its handshake the same way the NYL
 // app does. cors.js only activates inside the Universal Editor iframe.
 
+// Each SC Studio trusts only its own bridge, so load the one from the Studio framing the app:
+// adobe-rnd/aem-apps (where Studio is moving, PR #102), else `fallback` (AEMXSC/sc-studio).
+// Nothing outside a frame.
+const loadBridge = (fallback: string) => `(function(){if(window.self===window.top)return;var o='';try{o=new URL(document.referrer).origin}catch(e){}
+var m=/^https:\\/\\/([a-z0-9-]+)--aem-apps--adobe-rnd\\./.exec(o);var s=document.createElement('script');s.defer=true;
+s.src=m?'https://'+m[1]+'--aem-apps--adobe-rnd.aem.page/tools/apps/sc-studio/bridge.js':${JSON.stringify(fallback)};
+document.head.appendChild(s);})();`;
+
+// The page names the DA site for SC Studio when a request reads another one (lib/sc-site.ts).
 export async function generateMetadata(): Promise<Metadata> {
   const { author, source, sc } = getAemConfig();
   const other: Record<string, string> = {};
@@ -67,7 +76,7 @@ export default function RootLayout({
               type="application/json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify({ props: bridgeProps() }) }}
             />
-            <script src={sc.bridge} defer />
+            <script dangerouslySetInnerHTML={{ __html: loadBridge(sc.bridge) }} />
           </>
         ) : null}
       </head>

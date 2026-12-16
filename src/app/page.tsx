@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import { getAemConfig, type ScTier } from '@/lib/aem-config';
+import { forSite, type SiteQuery } from '@/lib/sc-site';
 import type { Article, Offer } from '@/lib/aem-client';
 import {
   variationKey, type AlertCF, type HeroCF, type HeroSet, type PersonaCF,
@@ -35,7 +37,17 @@ import StudioDrafts from '@/components/StudioDrafts';
 //                                     preview URL pattern): selects the matching
 //                                     persona / hero variation and highlights it
 //   ?tier=preview                     sc mode: read previewed (unpublished) records
+//   ?cf=/<org>/<site><path>, or       sc mode: read another DA site (lib/sc-site.ts)
+//   ?org=<org>&site=<site>
 export const dynamic = 'force-dynamic';
+
+type SearchParams = SiteQuery & { persona?: string; variation?: string; tier?: string };
+
+// the DA site the records come from, for SC Studio's bridge (sc mode)
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const { config } = forSite(getAemConfig(), await searchParams);
+  return config.source === 'sc' ? { other: { 'sc:site': `${config.sc.org}/${config.sc.site}` } } : {};
+}
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
@@ -76,10 +88,11 @@ function select(
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ persona?: string; cf?: string; variation?: string; tier?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
-  const config = getAemConfig();
-  const params = await searchParams;
+  const query = await searchParams;
+  const { config, cf } = forSite(getAemConfig(), query);
+  const params = { ...query, cf };
   const tier: ScTier = params.tier === 'preview' || params.tier === 'live' ? params.tier : config.sc.tier;
   const load = contentLoaders(config, tier);
   const editable = config.source === 'cf';

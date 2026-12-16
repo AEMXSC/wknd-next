@@ -5,6 +5,7 @@ import type { Article, Offer } from '@/lib/aem-client';
 import type { AlertCF } from '@/lib/cf-delivery';
 import { contentLoaders } from '@/lib/content';
 import { getRecord } from '@/lib/sc-delivery';
+import { forSite } from '@/lib/sc-site';
 import { isSlug, toLandingPage } from '@/lib/landing';
 import { contentBase } from '@/lib/sc-image';
 import Masthead from '@/components/Masthead';
@@ -17,15 +18,18 @@ import LandingCanvas from '@/components/LandingCanvas';
 // the model allows; the referenced adventures, alerts and field notes are read here so a
 // draft that picks another one shows it at once.
 //   ?tier=preview   the previewed record (and, in Studio, the author's live draft)
+//   ?org=&site=     another DA site (lib/sc-site.ts)
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ tier?: string }> };
+type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ tier?: string; org?: string; site?: string }> };
 
 async function load({ params, searchParams }: Params) {
-  const config = getAemConfig();
-  const [{ slug }, { tier: t }] = await Promise.all([params, searchParams]);
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  // ?org=&site= reads another DA site (lib/sc-site.ts)
+  const { config } = forSite(getAemConfig(), { org: query.org, site: query.site });
+  const t = query.tier;
   if (config.source !== 'sc' || !isSlug(slug)) notFound();
   const tier: ScTier = t === 'preview' || t === 'live' ? t : config.sc.tier;
   const path = `${config.sc.root}/landing-pages/${slug}`;
@@ -41,6 +45,8 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
     title: `${page.title || 'Landing page'} | WKND`,
     description: page.intro || undefined,
     robots: tier === 'preview' ? { index: false } : undefined,
+    // the DA site the record comes from, for SC Studio's bridge
+    other: { 'sc:site': `${config.sc.org}/${config.sc.site}` },
   };
 }
 
