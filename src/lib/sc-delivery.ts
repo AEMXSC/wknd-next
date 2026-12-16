@@ -1,8 +1,9 @@
 // AEM EDS / DA structured content client (CONTENT_SOURCE=sc). Same pattern as
 // AEMXSC/frescopa-kiosk src/lib/aem.ts: one query-index read per schema, then
-// each record is re-read from da-sc, which serves the published record
-// directly, so a publish shows up before the index catches up. A 404 from da-sc
-// means unpublished, so the record is dropped.
+// each record is re-read from its delivery (sc-record.ts: Edge Delivery on a
+// Helix 6 site, else da-sc), which serves the published record directly, so a
+// publish shows up before the index catches up. A 404 there means unpublished,
+// so the record is dropped.
 //
 // The Structured Content API is an experimental worker, not a supported product
 // API; that is why it is isolated here. Never POST to query.json: a POST
@@ -10,6 +11,7 @@
 
 import type { ScConfig, ScTier } from './aem-config';
 import { contentBase } from './sc-image';
+import { NotFound, readDoc } from './sc-record';
 import type { Article, Offer } from './aem-client';
 import type { AlertCF, HeroSet, PersonaCF } from './cf-delivery';
 import {
@@ -17,8 +19,6 @@ import {
 } from './sc-map';
 
 const FETCH_TIMEOUT_MS = 5000;
-
-class NotFound extends Error {}
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
@@ -37,9 +37,8 @@ async function listRecords(sc: ScConfig, tier: ScTier, schema: string): Promise<
     (r) => r.metadata?.schemaName === schema && typeof r.path === 'string' && r.path.startsWith(`${sc.root}/`),
   );
   const fresh = await Promise.all(records.map(async (r): Promise<ScRecord | null> => {
-    const recordUrl = `${sc.daSc}/${tier}/${sc.org}/${sc.site}${r.path.split('/').map(encodeURIComponent).join('/')}`;
     try {
-      const doc = await getJson<Omit<ScRecord, 'path'>>(recordUrl);
+      const doc = await readDoc(sc, tier, r.path);
       return { ...doc, path: r.path };
     } catch (err) {
       if (err instanceof NotFound) return null;
@@ -70,10 +69,10 @@ export async function getAlerts(sc: ScConfig, tier: ScTier): Promise<readonly Al
   return toAlerts(await listRecords(sc, tier, SCHEMAS.alert));
 }
 
-/** One published record by path (da-sc, so a publish shows before the index catches up), or null. */
+/** One published record by path (its delivery, so a publish shows before the index catches up), or null. */
 export async function getRecord(sc: ScConfig, tier: ScTier, path: string): Promise<ScRecord | null> {
   try {
-    const doc = await getJson<Omit<ScRecord, 'path'>>(`${sc.daSc}/${tier}/${sc.org}/${sc.site}${path.split('/').map(encodeURIComponent).join('/')}`);
+    const doc = await readDoc(sc, tier, path);
     return { ...doc, path };
   } catch (err) {
     if (err instanceof NotFound) return null;
