@@ -49,8 +49,11 @@ export function bridgeProps(): Record<string, string> {
 // where Studio is moving (PR #102).
 const STUDIO_ORIGIN = /^https:\/\/[a-z0-9-]+--(sc-studio--aemxsc|aem-apps--adobe-rnd)\.(preview\.da\.live|aem\.(page|live))$/;
 
+// The da.live form editor's Preview and Split views send the same drafts.
+const DA_ORIGIN = 'https://da.live';
+
 export function isStudioOrigin(origin: string): boolean {
-  return STUDIO_ORIGIN.test(origin);
+  return origin === DA_ORIGIN || STUDIO_ORIGIN.test(origin);
 }
 
 // Studio served by `aem up` (?ref=local) frames a local app: allowed only when this app is local too.
