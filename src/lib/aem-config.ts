@@ -39,6 +39,8 @@ export interface ScConfig {
   readonly site: string;
   /** DA folder holding the record folders (hero, personas, ...). */
   readonly root: string;
+  /** sc-api query index the records are in (`/<index>.json` of the site); none means the default one. */
+  readonly index?: string;
   /** Default tier; ?tier=preview overrides it per request. */
   readonly tier: ScTier;
   /** SC Studio's bridge script, which makes the app editable in Studio's page mode. */

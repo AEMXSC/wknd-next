@@ -30,6 +30,7 @@ async function getJson<T>(url: string): Promise<T> {
 /** Published records of one schema under the app's root folder, freshest copy each. */
 async function listRecords(sc: ScConfig, tier: ScTier, schema: string): Promise<ScRecord[]> {
   const url = new URL(`${sc.api}/${tier}/${sc.org}/${sc.site}/query.json`);
+  if (sc.index) url.searchParams.set('index', sc.index);
   url.searchParams.set('q', `schemaName:${schema}`);
   url.searchParams.set('limit', '200');
   const index = await getJson<{ data?: ScRecord[] }>(url.href);

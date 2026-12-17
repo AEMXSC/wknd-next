@@ -39,6 +39,7 @@ import StudioDrafts from '@/components/StudioDrafts';
 //   ?tier=preview                     sc mode: read previewed (unpublished) records
 //   ?cf=/<org>/<site><path>, or       sc mode: read another DA site (lib/sc-site.ts)
 //   ?org=<org>&site=<site>
+//   ?index=<name>                     sc mode: the sc-api query index the records are in
 export const dynamic = 'force-dynamic';
 
 type SearchParams = SiteQuery & { persona?: string; variation?: string; tier?: string };
