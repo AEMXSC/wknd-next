@@ -11,38 +11,55 @@
       "description": "A bookable adventure. Featured renders the large card; alert links a trail alert record by path.",
       "type": "object",
       "required": [
-        "headline"
+        "card"
       ],
       "properties": {
-        "pretitle": {
-          "type": "string",
-          "title": "Tag",
-          "maxLength": 40
+        "card": {
+          "title": "Card",
+          "description": "What the adventure card shows.",
+          "type": "object",
+          "required": [
+            "headline"
+          ],
+          "properties": {
+            "pretitle": {
+              "type": "string",
+              "title": "Tag",
+              "maxLength": 40
+            },
+            "headline": {
+              "type": "string",
+              "title": "Headline",
+              "maxLength": 100
+            },
+            "detail": {
+              "type": "string",
+              "title": "Detail",
+              "maxLength": 400,
+              "x-semantic-type": "long-text"
+            },
+            "image": {
+              "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
+              "title": "Image"
+            }
+          }
         },
-        "headline": {
-          "type": "string",
-          "title": "Headline",
-          "maxLength": 100
-        },
-        "detail": {
-          "type": "string",
-          "title": "Detail",
-          "maxLength": 400,
-          "x-semantic-type": "long-text"
-        },
-        "callToAction": {
-          "type": "string",
-          "title": "Call to action",
-          "maxLength": 40
-        },
-        "ctaUrl": {
-          "type": "string",
-          "title": "Booking URL",
-          "pattern": "^https://"
-        },
-        "image": {
-          "$ref": "https://headless.adobe.net/schemas/shared/image/versions/1.1.0",
-          "title": "Image"
+        "booking": {
+          "title": "Booking",
+          "description": "Where the card sends people to book.",
+          "type": "object",
+          "properties": {
+            "callToAction": {
+              "type": "string",
+              "title": "Call to action",
+              "maxLength": 40
+            },
+            "ctaUrl": {
+              "type": "string",
+              "title": "Booking URL",
+              "pattern": "^https://"
+            }
+          }
         },
         "layout": {
           "type": "string",

@@ -36,7 +36,8 @@ function tag(root: ParentNode, fields: Readonly<Record<string, string>>): void {
     el.dataset.scPath = el.dataset.scRecord;
   });
   root.querySelectorAll<HTMLElement>('[data-aue-prop]:not([data-sc-pointer])').forEach((el) => {
-    el.dataset.scPointer = pointerOf(el.dataset.aueProp ?? '', fields);
+    const path = el.closest<HTMLElement>('[data-content-path]')?.dataset.contentPath ?? '';
+    el.dataset.scPointer = pointerOf(el.dataset.aueProp ?? '', fields, path);
     if (el.dataset.aueLabel && !el.dataset.scLabel) el.dataset.scLabel = el.dataset.aueLabel;
     // the hero shows {{profile.*}} tokens resolved, so its text isn't the field's: select only
     if (el.closest('.hero-section')) el.dataset.scEdit = 'false';

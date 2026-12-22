@@ -5,6 +5,7 @@
 
 import type { Article, CFImageRef, Offer } from './aem-client.ts';
 import { variationKey, type AlertCF, type HeroCF, type HeroSet, type PersonaCF } from './cf-delivery.ts';
+import { ungroup } from './adventure-groups.ts';
 import { imageOf } from './sc-image.ts';
 import { textToHtml } from './sc-text.ts';
 
@@ -89,7 +90,7 @@ export function toAdventures(records: readonly ScRecord[], base = ''): Offer[] {
   return [...records]
     .sort((a, b) => num(a.data?.order) - num(b.data?.order))
     .map((r) => {
-      const d = r.data ?? {};
+      const d = ungroup(r.data ?? {}); // card and booking groups, or an older flat record
       return {
         _path: r.path,
         pretitle: str(d.pretitle),

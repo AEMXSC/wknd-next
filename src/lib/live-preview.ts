@@ -6,6 +6,7 @@
 // the markers the components already carry, mapped here to the kit's data-sc-* tags.
 // Pure, so it is unit-tested (tests/live-preview.test.ts).
 
+import { groupOf, isAdventurePath } from './adventure-groups.ts';
 import { propFields } from './studio-drafts.ts';
 
 /** Window event carrying a LiveDraft. A listener that shows it calls preventDefault(). */
@@ -45,9 +46,14 @@ export function toLiveDraft(data: unknown, path: unknown): LiveDraft | null {
   return { path, data: data as Readonly<Record<string, unknown>> };
 }
 
-/** The kit's JSON pointer (into the record's data) for a data-aue-prop marker. */
-export function pointerOf(prop: string, fields: Readonly<Record<string, string>> = propFields()): string {
-  return `/${fields[prop] ?? prop}`;
+/**
+ * The kit's JSON pointer (into the record's data) for a data-aue-prop marker on the record at
+ * `path`. An adventure's card and booking fields sit in their group: '/card/headline'.
+ */
+export function pointerOf(prop: string, fields: Readonly<Record<string, string>> = propFields(), path = ''): string {
+  const field = fields[prop] ?? prop;
+  const group = isAdventurePath(path) ? groupOf(field) : undefined;
+  return group ? `/${group}/${field}` : `/${field}`;
 }
 
 /** The pointer for a landing page section (the record's `sections` list). */
