@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getAemConfig } from '@/lib/aem-config';
 import { bridgeProps } from '@/lib/studio-drafts';
+import LivePreview from '@/components/LivePreview';
 import './globals.css';
 
 // The Universal Editor connection is injected here, in the root layout, so it
@@ -82,6 +83,9 @@ export default function RootLayout({
       </head>
       <body>
         {children}
+        {/* Live Preview in the structured content editor (sc mode): the author's draft and
+            click to edit. Loads nothing outside the editor's frame. */}
+        {studioActive ? <LivePreview sdk={sc.previewSdk} /> : null}
       </body>
     </html>
   );
