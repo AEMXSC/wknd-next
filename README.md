@@ -255,7 +255,7 @@ The same app can run on **AEM Edge Delivery / Document Authoring structured cont
 | Personalized hero | one fragment + a variation per persona | one record per persona (`persona` field; empty = default) |
 | Also shown on | — | wknd-adventures.com `/trip-companion` (`wknd-sc-list` block) |
 
-**Schemas** (`docs/sc-setup/schemas/`): `wknd-hero`, `wknd-persona`, `wknd-adventure`, `wknd-field-note`, `wknd-trail-alert`, `wknd-landing-page`. **Records** (`docs/sc-setup/records/`) mirror the 16 fragments; long text is plain text (blank line = new paragraph).
+**Schemas** (`docs/sc-setup/schemas/`): `wknd-hero`, `wknd-persona`, `wknd-adventure`, `wknd-field-note`, `wknd-trail-alert`, `wknd-landing-page`. **Records** (`docs/sc-setup/records/`) mirror the 16 fragments; long text is plain text (blank line = new paragraph). An adventure groups its fields so the editor's Outline shows them: **Card** (tag, headline, detail, image) and **Booking** (call to action, booking URL), with layout, alert and order on top (`src/lib/adventure-groups.ts`; older flat records still read). SC Studio's page mode can't select or type into fields inside a group, so on an adventure a click there selects the record; Live Preview selects the field.
 
 **Record metadata:** each schema is a document schema (Engineering's Schema Editor format) whose `wknd-metadata` component holds the record's own metadata, edited in SC Studio's Info › Metadata ([AEMXSC/sc-studio](https://github.com/AEMXSC/sc-studio)). **Markets** and **Expires on** are delivered in the record's `metadata`; the app hides a trail alert after its Expires on date. **Content owner**, **Review status**, **Safety sign-off** and **Internal notes** are internal (`x-internal`): kept beside the record and never published.
 
