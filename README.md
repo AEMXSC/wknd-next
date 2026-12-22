@@ -269,7 +269,7 @@ AEM_ORG=<org> AEM_SITE=<site> node scripts/seed-sc.mjs --build-index   # first r
 
 `--build-index` builds the preview and live query indexes. A site needs it **once**; after that, publishing a record reindexes it. To open records in the form editor, the org config needs an `editor.path` row: `/<org>/<site>/wknd-next` = `https://da.live/app/aemsites/sc-editor/form#`.
 
-**Run it:** `CONTENT_SOURCE=sc npm run dev`. Add `?tier=preview` to read previewed (unpublished) records, or set `AEM_SC_TIER=preview`. Add `?index=<name>` to read the records from a named sc-api query index (for example `sc-index`); a Helix 6 site needs one, because its default index is built from `sitemap.json`, which lists the pages and not the records. Other env vars: `AEM_SC_API`, `AEM_DA_SC`, `AEM_ORG`, `AEM_SITE`, `AEM_SC_ROOT`, `SC_BRIDGE_URL` (defaults in `src/lib/aem-config.ts`). The deployed sc instance is a second Vercel project from this repo with `CONTENT_SOURCE=sc`.
+**Run it:** `CONTENT_SOURCE=sc npm run dev`. Add `?tier=preview` to read previewed (unpublished) records, or set `AEM_SC_TIER=preview`. Add `?index=<name>` to read the records from a named sc-api query index (for example `sc-index`); a Helix 6 site needs one, because its default index is built from `sitemap.json`, which lists the pages and not the records. Other env vars: `AEM_SC_API`, `AEM_DA_SC`, `AEM_ORG`, `AEM_SITE`, `AEM_SC_ROOT`, `SC_BRIDGE_URL`, `SC_PREVIEW_SDK` (defaults in `src/lib/aem-config.ts`). The deployed sc instance is a second Vercel project from this repo with `CONTENT_SOURCE=sc`.
 
 **Caveats:**
 - The Structured Content API is an experimental worker, not a supported product API. It is isolated in `src/lib/sc-delivery.ts`.
@@ -280,6 +280,16 @@ AEM_ORG=<org> AEM_SITE=<site> node scripts/seed-sc.mjs --build-index   # first r
   - `<meta name="sc:site">`;
   - SC Studio's `bridge.js` (`SC_BRIDGE_URL`);
   - a map from the components' CF-named markers to record fields (`bridgeProps` in `src/lib/studio-drafts.ts`).
+- **Live Preview in the structured content editor:** Experience Workspace's record form can show this app beside the form, on the author's unsaved draft, with click to edit and typing on the page. In review: [adobe/da-live#1910](https://github.com/adobe/da-live/pull/1910) and [adobe/da-nx#1174](https://github.com/adobe/da-nx/pull/1174).
+  - **The app:** `LivePreview.tsx` loads the [structured content preview kit](https://github.com/adobe/da-nx/blob/sclive/docs/sc-preview-sdk.md) only when framed (`SC_PREVIEW_SDK`, the da-nx `sclive` branch until it ships on da.live). It trusts da.live, da-live branch previews and the aem-apps Live Preview extension (`src/lib/live-preview.ts`). Drafts go to the same patchers as SC Studio's; the components' `data-aue-prop` markers become the kit's `data-sc-pointer` tags. The hero is select-only, because it shows `{{profile.*}}` tokens resolved.
+  - **The site config:** a row in the `sc-library` sheet for the [Live Preview extension](https://github.com/adobe-rnd/aem-apps/blob/scpreview/tools/plugins/sc-live/README.md) (`title` Live preview, `path` its `sc-live.html`, `experience` split-view), and an `sc-live` sheet that names the pages:
+
+    | schema | label | url | device |
+    |---|---|---|---|
+    | `wknd-landing-page` | Landing page | `https://wknd-next-sc.vercel.app/landing/{slug}?tier=preview&org={org}&site={site}` | desktop |
+    | `*` | WKND home | `https://wknd-next-sc.vercel.app/?tier=preview&org={org}&site={site}` | desktop |
+
+  - **Open a record** with a direct link until the editor ships: `https://sclive--da-live--adobe.aem.live/form?nx=sclive#/<org>/<site>/wknd-next/adventures/<name>`. An `editor.path` row can't name the branch.
 
 ---
 

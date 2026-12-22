@@ -6,6 +6,7 @@ import {
 import type { Article, Offer } from '@/lib/aem-client';
 import type { AlertCF } from '@/lib/cf-delivery';
 import { toLandingPage } from '@/lib/landing';
+import { DRAFT_EVENT, type LiveDraft } from '@/lib/live-preview';
 import { isStudioFrame, readDraft } from '@/lib/studio-drafts';
 import { toAdventures, toAlerts } from '@/lib/sc-map';
 import { LandingHero, SectionBody, bandOf, type Lookups } from './LandingSections';
@@ -81,6 +82,21 @@ export default function LandingCanvas(props: Props) {
     window.parent.postMessage({ type: 'structured-content-ready' }, '*'); // carries no data
     return () => window.removeEventListener('message', onMessage);
   }, [org, site, path]);
+
+  // Live Preview in the structured content editor (LivePreview.tsx): the page's own draft, or a
+  // record it shows. The kit tags the sections for click to edit, so the page stays a page.
+  useEffect(() => {
+    const onLiveDraft = (e: Event) => {
+      const draft = (e as CustomEvent<LiveDraft>).detail;
+      if (draft.path === path) setData(draft.data);
+      else if (props.adventures.some((a) => a._path === draft.path) || props.alerts.some((a) => a.path === draft.path)) {
+        setShared((all) => ({ ...all, [draft.path]: draft.data }));
+      } else return;
+      e.preventDefault();
+    };
+    window.addEventListener(DRAFT_EVENT, onLiveDraft);
+    return () => window.removeEventListener(DRAFT_EVENT, onLiveDraft);
+  }, [path, props.adventures, props.alerts]);
 
   // Studio selected a section: bring it into view
   useEffect(() => {

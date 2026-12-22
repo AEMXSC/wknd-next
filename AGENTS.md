@@ -15,7 +15,8 @@ Content Fragments (`CONTENT_SOURCE=cf`) or from structured content records on an
 
 - `src/lib/sc-delivery.ts` reads records (sc mode); `sc-map.ts` maps them to what the components render;
   `sc-image.ts` reads an image field (the shared Image `{ src, alt }`, a plain URL, or `./media_…` resolved
-  against the site's origin on the tier); `studio-drafts.ts` and `StudioDrafts.tsx` show SC Studio's live drafts.
+  against the site's origin on the tier); `studio-drafts.ts` and `StudioDrafts.tsx` show SC Studio's live drafts;
+  `live-preview.ts` and `LivePreview.tsx` connect the structured content editor's Live Preview (da-nx preview kit).
 - `cf-delivery.ts` and `aem-client.ts` are the Content Fragment path. `aem-config.ts` is the only place that
   reads environment configuration.
 - Components mark what an author can edit with `data-content-path`, `data-aue-prop`, `data-aue-type`

@@ -45,6 +45,8 @@ export interface ScConfig {
   readonly tier: ScTier;
   /** SC Studio's bridge script, which makes the app editable in Studio's page mode. */
   readonly bridge: string;
+  /** The structured content preview kit (da-nx sc-preview v1), for Live Preview in the editor. */
+  readonly previewSdk: string;
 }
 
 function stripTrailingSlash(value: string): string {
@@ -62,6 +64,9 @@ const DEMO_DAM_ROOT = '/content/dam/wknd-next/en';
 const DEMO_SC_API = 'https://sc-api.adobeaem.workers.dev';
 const DEMO_DA_SC = 'https://da-sc.adobeaem.workers.dev';
 const DEMO_SC_BRIDGE = 'https://main--sc-studio--aemxsc.aem.live/bridge.js';
+// The preview kit from da-nx's sclive branch until adobe/da-nx#1174 ships it on
+// https://da.live/nx/public/sc-preview/v1/index.js; then set SC_PREVIEW_SDK to that.
+const DEMO_PREVIEW_SDK = 'https://sclive--da-nx--adobe.aem.live/nx/public/sc-preview/v1/index.js';
 
 function env(name: string, fallback: string): string {
   return stripTrailingSlash(process.env[name]?.trim() ?? '') || fallback;
@@ -97,6 +102,7 @@ export function getAemConfig(): AemConfig {
     root: env('AEM_SC_ROOT', '/wknd-next'),
     tier: process.env.AEM_SC_TIER?.trim() === 'preview' ? 'preview' : 'live',
     bridge: env('SC_BRIDGE_URL', DEMO_SC_BRIDGE),
+    previewSdk: env('SC_PREVIEW_SDK', DEMO_PREVIEW_SDK),
   });
 
   return Object.freeze({ author, publish, damRoot, token, fontKit, source, sc });
